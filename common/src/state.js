@@ -1,4 +1,30 @@
-export const defaultState = () => ({ user: { name: '微前端体验者' }, count: 0, source: '主应用' })
+export const ticketStages = [
+  { status: 'submitted', label: '待分派', app: 'Vue', event: '提交工单' },
+  { status: 'assigned', label: '待核验', app: 'React', event: '确认分派' },
+  { status: 'closed', label: '已关闭', app: '原生应用', event: '核验并关闭' }
+]
+
+export function ticketLabel(ticket) {
+  return ticketStages.find(stage => stage.status === ticket?.status)?.label || '待提交'
+}
+
+export function createTicket(title, priority) {
+  const cleanTitle = typeof title === 'string' ? title.trim() : ''
+  if (!cleanTitle || cleanTitle.length > 60 || !['普通', '紧急'].includes(priority)) return null
+  return { title: cleanTitle, priority, status: 'submitted', team: '' }
+}
+
+export function assignTicket(ticket, team) {
+  if (ticket?.status !== 'submitted' || !['前端组', '平台组'].includes(team)) return null
+  return { ...ticket, team, status: 'assigned' }
+}
+
+export function closeTicket(ticket) {
+  if (ticket?.status !== 'assigned') return null
+  return { ...ticket, status: 'closed' }
+}
+
+export const defaultState = () => ({ user: { name: '微前端体验者' }, count: 0, source: '主应用', ticket: null })
 const clone = value => JSON.parse(JSON.stringify(value))
 // 每次挂载创建一个桥接实例；退出时注销 qiankun 监听，避免重挂载重复通知。
 export function createBridge(props = {}) {

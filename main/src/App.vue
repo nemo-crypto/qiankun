@@ -12,11 +12,25 @@
     </aside>
     <main class="main-content">
       <header class="topbar"><span>工作空间 <span class="crumb">/ {{ active ? active.label : '页面未找到' }}</span></span><a v-if="active" :href="active.entry" target="_blank" rel="noopener noreferrer">独立打开应用 ↗</a></header>
-      <section class="intro"><div><div class="eyebrow">BUILD TOGETHER, RUN INDEPENDENTLY</div><h1>微前端，不止于接入。</h1><p>在真实的挂载、路由与状态流转中，理解应用如何协作。</p></div><span class="edition">INTERACTIVE DEMO / 01</span></section>
+      <section class="intro"><div><div class="eyebrow">BUILD TOGETHER, RUN INDEPENDENTLY</div><h1>微前端，不止于接入。</h1><p>在真实的挂载、路由与状态流转中，理解应用如何协作。</p></div></section>
       <section class="metrics" aria-label="基座共享状态">
         <article><span>当前用户</span><strong data-testid="host-user">{{ state.user.name }}</strong><small>跨应用实时同步</small></article>
         <article><span>共享计数</span><strong data-testid="host-count">{{ state.count }}</strong><small>最近更新：{{ state.source }}</small></article>
         <article><span>基座操作</span><button @click="reset">重置共享状态</button><small>刷新页面将恢复演示初始值</small></article>
+      </section>
+      <section class="ticket-flow" aria-labelledby="ticket-flow-heading">
+        <div>
+          <h2 id="ticket-flow-heading">跨应用工单</h2>
+          <p v-if="state.ticket" data-testid="host-ticket">{{ state.ticket.title }} · {{ ticketLabel(state.ticket) }}</p>
+          <p v-else data-testid="host-ticket">待提交</p>
+        </div>
+        <ol aria-label="工单进度">
+          <li v-for="(step, index) in ticketStages" :key="step.status" :class="{ complete: index <= ticketIndex }">
+            <a :href="apps[index].route" @click="navigate($event, apps[index].route)">
+              {{ step.event }} <small>{{ step.app }} · {{ index <= ticketIndex ? '已完成' : '待处理' }}</small>
+            </a>
+          </li>
+        </ol>
       </section>
       <section class="app-frame" :aria-busy="runtime.loading">
         <div class="frame-bar"><span><i class="status-dot"></i>{{ active ? active.name : '未知路由' }}</span><span>{{ runtime.error ? '加载异常' : runtime.loading ? '正在加载…' : '应用容器' }}</span></div>
@@ -33,17 +47,19 @@
 <script>
 import apps from './micro-app'
 import store, { state } from './store'
-import { defaultState } from 'common'
+import { defaultState, ticketLabel, ticketStages } from 'common'
 import { runtime } from './runtime'
 export default {
-  data: () => ({ apps, state, runtime, siteBase: __SITE_BASE__, pathname: window.location.pathname }),
+  data: () => ({ apps, state, runtime, ticketStages, siteBase: __SITE_BASE__, pathname: window.location.pathname }),
   computed: {
     active() { return this.apps.find(app => this.pathname === app.route || this.pathname.startsWith(app.route + '/')) },
-    current() { return this.active?.name }
+    current() { return this.active?.name },
+    ticketIndex() { return ticketStages.findIndex(step => step.status === this.state.ticket?.status) }
   },
   mounted() { window.addEventListener('single-spa:routing-event', this.syncRoute); window.addEventListener('popstate', this.syncRoute) },
   beforeUnmount() { window.removeEventListener('single-spa:routing-event', this.syncRoute); window.removeEventListener('popstate', this.syncRoute) },
   methods: {
+    ticketLabel,
     syncRoute() { this.pathname = window.location.pathname },
     navigate(event, path) { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); history.pushState(null, '', path); this.syncRoute() },
     reset() { store.setGlobalState(defaultState()) },
@@ -80,13 +96,20 @@ button { font: inherit; cursor: pointer; }
 .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .15em; color: #6a887c; }
 .intro h1 { margin: 12px 0; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.05em; }
 .intro p { margin: 0; font-size: 13px; color: #7b889a; line-height: 1.8; }
-.edition { color: #929eae; font-size: 9px; letter-spacing: .12em; white-space: nowrap; }
 .metrics { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
 .metrics article { display: flex; flex-direction: column; align-items: flex-start; padding: 22px; border-radius: 12px; background: #fff; border: 1px solid #e3e8ef; min-width: 0; }
 .metrics article > span { font-size: 12px; color: #78869b; }
 .metrics strong { font-size: 23px; margin: 13px 0 8px; overflow-wrap: anywhere; }
 .metrics small { color: #8c98a9; font-size: 11px; }
 .metrics button { margin: 12px 0; background: #f4f7fa; border: 1px solid #dce3ec; border-radius: 7px; padding: 8px 12px; color: #42556e; font-size: 12px; }
+.ticket-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: center; padding: 1rem; margin-bottom: 1rem; border: 1px solid #dce8e1; border-radius: 12px; background: #fff; }
+.ticket-flow h2 { font-size: 1rem; margin: 0 0 .35rem; }
+.ticket-flow p { font-size: .85rem; color: #52657b; margin: 0; overflow-wrap: anywhere; }
+.ticket-flow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; padding: 0; margin: 0; list-style: none; }
+.ticket-flow a { display: block; padding: .55rem; min-height: 44px; border: 1px solid #dce5ed; border-radius: .45rem; overflow-wrap: anywhere; font-size: .8rem; text-decoration: none; }
+.ticket-flow small { display: block; color: #52657b; margin-top: .2rem; }
+.ticket-flow .complete a { background: #eaf4ef; border-color: #b3d6c6; }
+@media (max-width: 700px) { .ticket-flow { grid-template-columns: 1fr; } }
 .app-frame { background: #fff; border: 1px solid #e0e7ef; border-radius: 14px; overflow: hidden; min-height: 300px; }
 .frame-bar { display: flex; justify-content: space-between; padding: 15px 24px; border-bottom: 1px solid #e8edf2; font-size: 11px; color: #7c899b; background: #fcfdfd; }
 #subapp-viewport .mf-demo { margin: 0; max-width: none; border: none; border-radius: 0; }
@@ -103,6 +126,6 @@ button { font: inherit; cursor: pointer; }
 .lifecycle li { display: flex; gap: 16px; padding: 7px 0; font-size: 11px; color: #76869b; }
 .lifecycle strong { color: #475b72; font-weight: 500; }
 footer { display: flex; justify-content: space-between; padding: 20px 0 26px; border-top: 1px solid #e1e7ef; font-size: 9px; letter-spacing: .12em; color: #8a97a9; }
-@media (max-width: 1000px) { .sidebar { width: 200px; padding: 24px 14px; } .main-content { margin-left: 200px; padding: 0 24px; } .edition { display: none; } }
+@media (max-width: 1000px) { .sidebar { width: 200px; padding: 24px 14px; } .main-content { margin-left: 200px; padding: 0 24px; } }
 @media (max-width: 700px) { .sidebar { position: static; width: 100%; padding: 18px; border-bottom: 1px solid #e1e7ef; } .brand { font-size: 25px; } .brand > span { font-size: 20px; } .nav-label, .sidebar-foot, .nav-arrow { display: none; } .sidebar nav { display: flex; gap: 6px; margin-top: 18px; } .nav-item { flex: 1; margin: 0; gap: 7px; padding: 10px 8px; font-size: 12px; } .nav-icon { width: 23px; height: 26px; } .main-content { margin: 0; padding: 0 16px; } .intro { padding: 26px 0; } .metrics { gap: 8px; } .metrics article { padding: 13px 10px; } .metrics strong { font-size: 18px; } .metrics small { font-size: 10px; line-height: 1.5; } .metrics button { padding: 6px; font-size: 11px; } .lifecycle { grid-template-columns: 1fr; gap: 8px; } }
 </style>

@@ -18,3 +18,9 @@
 .mf-demo .mf-note { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e7ebf2; font-size: 13px; color: #63718a; }
 .mf-demo .router-link-exact-active { background: #e5f4ec; border-color: #99cbb2; }
 @media (max-width: 640px) { .mf-demo { margin: 12px; padding: 20px; } .mf-demo .mf-grid { grid-template-columns: 1fr; } }
+
+.mf-demo .mf-workflow { margin-top: 1rem; }
+.mf-demo .mf-workflow select { min-height: 44px; padding: 8px 12px; max-width: 100%; border: 1px solid #bbc8d8; border-radius: 8px; background: white; color: inherit; font: inherit; }
+.mf-demo .mf-workflow strong { overflow-wrap: anywhere; }
+.mf-demo .mf-workflow [hidden] { display: none; }
+.mf-demo .mf-ticket-history { padding-left: 1.4rem; }
