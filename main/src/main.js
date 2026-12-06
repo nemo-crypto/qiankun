@@ -1,10 +1,9 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 import { registerMicroApps, start, setDefaultMountApp, addGlobalUncaughtErrorHandler } from 'qiankun'
 import apps from './micro-app'
 import { runtime, record } from './runtime'
-Vue.config.productionTip = false
-new Vue({ render: h => h(App) }).$mount('#app')
+createApp(App).mount('#app')
 registerMicroApps(apps.map(app => ({ ...app, loader: loading => { runtime.loading = loading } })), {
   beforeLoad: [async app => { runtime.error = ''; record(app.name, '加载资源') }],
   beforeMount: [async app => { runtime.error = ''; record(app.name, '开始挂载') }],

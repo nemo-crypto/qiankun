@@ -4,16 +4,18 @@
 
 一个可直接运行的多框架示例：Vue 基座加载 Vue、React 和原生 JavaScript 子应用，包含双向状态通信、独立运行、深层路由和完整挂载/卸载流程。无需后端、数据库或第三方账号。
 
-## 30 秒开始
+## 从零开始
 
-需要 **Node.js 22.14+ 或 24 LTS、npm 10+**。推荐 `nvm use` 后执行：
+需要 **Node.js 22.15+ 或 24 LTS、npm 10+**。先安装 Git 和 Node.js，再在终端执行以下命令。
 
 ```bash
-npm install
+git clone https://github.com/nemo-crypto/qiankun.git
+cd qiankun
+npm ci
 npm run dev
 ```
 
-打开 **http://127.0.0.1:8080**。默认配置即可使用；第一次安装取决于网络。后续可用 `npm ci` 按根锁文件复现依赖。按 Ctrl+C 会关闭四个服务。
+打开 **http://127.0.0.1:8080**。默认配置即可使用；第一次安装取决于网络。按 Ctrl+C 会关闭四个服务。
 
 | 应用 | 独立地址 | 基座路由 |
 | --- | --- | --- |
@@ -50,9 +52,9 @@ npm run dev
 ## 目录与实现
 
 ```text
-main/          Vue 2 基座、导航、加载失败反馈、生命周期记录
-sub-vue/       Vue 2 + Router + Vuex，含懒加载子路由
-sub-react/     React 18 + Hooks + createRoot
+main/          Vue 3 基座、导航、加载失败反馈、生命周期记录
+sub-vue/       Vue 3 + Vue Router 5 + Vuex 4，含懒加载子路由
+sub-react/     React 19 + Hooks + createRoot
 sub-html/      原生 DOM 与事件管理
 common/        状态桥接、Vuex 适配与演示样式
 config/        统一 Webpack 5 配置、HTML 模板、环境配置
@@ -62,7 +64,7 @@ tests/        状态、服务器及浏览器行为测试
 
 源码入口：[应用注册](main/src/micro-app.js)、[状态桥接](common/src/state.js)、[Vuex 适配](common/src/store/global-register.js)。子应用 UMD 库和 chunk 命名相互隔离；资源 publicPath 与路由 base 分开处理。React 和原生应用只在自己的容器内查询节点，卸载时清理订阅与事件。
 
-保留 Vue 2.7 是为了延续原仓库的迁移教学结构。Vue 2 已结束常规维护，本示例不是新生产系统的框架选型建议。Webpack 的开发热替换关闭，使用自动页面刷新，避免旧生命周期实例与热替换相互干扰。
+当前使用 Vue 3.5.47、Vue Router 5.6.1、React 19.3.1 和 qiankun 2.10.16。qiankun 采用 npm 稳定版，Vuex 4 承接现有的状态适配。Webpack 开发环境通过页面刷新重新加载实例。
 
 ## 自定义端口和入口
 
@@ -81,7 +83,7 @@ npm run preview
 
 产物为 `dist/main/` 和 `dist/subapp/{sub-vue,sub-react,sub-html}/`。每次构建仅清理对应应用的输出目录。预览服务包含深层路由回退，缺失 JS/CSS 返回 404，不伪装成 HTML。
 
-生产服务器规则与新增子应用教程见 [接入与部署指南](docs/接入与部署.md)。仓库附带 [Nginx 配置示例](config/nginx.conf.example)，需要按实际域名和文件路径调整；本地预览不代表已部署到外网。
+GitHub Pages、生产服务器规则与新增子应用教程见 [接入与部署指南](docs/接入与部署.md)。仓库附带 [Nginx 配置示例](config/nginx.conf.example)，需要按实际域名和文件路径调整；本地预览不代表已部署到外网。
 
 ## 常见问题
 

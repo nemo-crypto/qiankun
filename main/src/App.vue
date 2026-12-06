@@ -42,7 +42,7 @@ export default {
     current() { return this.active?.name }
   },
   mounted() { window.addEventListener('single-spa:routing-event', this.syncRoute); window.addEventListener('popstate', this.syncRoute) },
-  beforeDestroy() { window.removeEventListener('single-spa:routing-event', this.syncRoute); window.removeEventListener('popstate', this.syncRoute) },
+  beforeUnmount() { window.removeEventListener('single-spa:routing-event', this.syncRoute); window.removeEventListener('popstate', this.syncRoute) },
   methods: {
     syncRoute() { this.pathname = window.location.pathname },
     navigate(event, path) { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); history.pushState(null, '', path); this.syncRoute() },

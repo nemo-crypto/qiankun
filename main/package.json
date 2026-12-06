@@ -8,8 +8,8 @@
     "build": "node ../scripts/build.cjs main"
   },
   "dependencies": {
-    "vue": "2.7.16",
-    "qiankun": "^2.10.16",
+    "vue": "3.5.47",
+    "qiankun": "2.10.16",
     "common": "1.0.0"
   }
 }

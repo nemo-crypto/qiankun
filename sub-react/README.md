@@ -1,6 +1,6 @@
 # React 子应用
 
-React 18 + createRoot，使用 Hooks 订阅共享状态。通过 props.container 限定 DOM，卸载时清理 root 和 bridge。
+React 19 + createRoot，使用 Hooks 订阅共享状态。通过 props.container 限定 DOM，卸载时清理 root 和 bridge。
 
 [总指南](../README.md) · [源码入口](src/index.js) · [接入与部署](../docs/接入与部署.md)
 

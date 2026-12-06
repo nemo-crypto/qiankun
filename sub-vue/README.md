@@ -1,6 +1,6 @@
 # Vue 子应用
 
-Vue 2.7 + Vue Router + Vuex，演示懒加载子路由和双向状态。每次挂载创建独立 store，卸载时销毁实例和状态订阅。
+Vue 3.5 + Vue Router 5 + Vuex 4，演示懒加载子路由和双向状态。每次挂载创建独立 store，卸载时销毁实例和状态订阅。
 
 [总指南](../README.md) · [源码入口](src/main.js) · [接入与部署](../docs/接入与部署.md)
 

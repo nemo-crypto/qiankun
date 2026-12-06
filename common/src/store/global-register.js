@@ -1,6 +1,6 @@
 import { createBridge } from '../state'
 export default function globalRegister(store, props = {}) {
-  if (!store || !store.hasModule) throw new Error('需要 Vuex 3.6 store')
+  if (!store || !store.hasModule) throw new Error('需要支持动态模块的 Vuex store')
   if (store.hasModule('global')) store.unregisterModule('global')
   const bridge = createBridge(props)
   store.registerModule('global', {

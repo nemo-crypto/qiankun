@@ -4,6 +4,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
 const { apps, root } = require('./settings.cjs')
 module.exports = function config(app, production = false) {
+  const isVue = app.name === 'main' || app.name === 'sub-vue'
   const isMain = app.name === 'main'
   const siteBase = production ? (process.env.PAGES_BASE || '/') : '/'
   const publicPath = production && !isMain ? `${siteBase}subapp/${app.name}/` : siteBase
@@ -23,18 +24,21 @@ module.exports = function config(app, production = false) {
     },
     resolve: { extensions: ['.js', '.vue', '.json'], alias: { '@': path.join(root, app.name, 'src') } },
     module: { rules: [
-      { test: /\.vue$/, loader: 'vue-loader' },
+      ...(isVue ? [{ test: /\.vue$/, loader: 'vue-loader' }] : []),
       { test: /\.js$/, exclude: /node_modules/, use: { loader: 'babel-loader', options: {
         babelrc: false, configFile: false,
         presets: [['@babel/preset-env', { targets: 'defaults' }], '@babel/preset-react']
       } } },
-      { test: /\.css$/, use: [{ loader: 'vue-style-loader' }, { loader: 'css-loader', options: { esModule: false } }] },
+      { test: /\.css$/, use: [{ loader: 'style-loader' }, { loader: 'css-loader', options: { esModule: false } }] },
       { test: /\.(png|svg|jpg|gif|ico)$/, type: 'asset/resource' }
     ] },
     plugins: [
-      new VueLoaderPlugin(),
+      ...(isVue ? [new VueLoaderPlugin()] : []),
       new HtmlWebpackPlugin({ template: path.join(root, 'config/template.html'), title: isMain ? 'Qiankun · 微前端工作台' : `${app.name} · 独立应用`, scriptLoading: 'blocking' }),
       new webpack.DefinePlugin({
+        __VUE_OPTIONS_API__: true,
+        __VUE_PROD_DEVTOOLS__: false,
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
         'process.env.BASE_URL': JSON.stringify(publicPath),
         __SITE_BASE__: JSON.stringify(siteBase),
         __APP_PORTS__: JSON.stringify(Object.fromEntries(apps.map(item => [item.name, item.port]))),
