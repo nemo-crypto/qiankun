@@ -8,7 +8,8 @@ const { spaFallback } = require('../scripts/spa-fallback.cjs')
 const { port } = require('../config/settings.cjs')
 test('无效端口立即报错', () => {
   assert.equal(port(undefined, 8080), 8080)
-  for (const invalid of ['abc', '0', '65536', '3.5']) assert.throws(() => port(invalid, 8080))
+  assert.equal(port(' 9000 ', 8080), 9000)
+  for (const invalid of ['abc', '0', '65536', '3.5', '0x50', '1e3', '   ']) assert.throws(() => port(invalid, 8080))
 })
 test('深层路由返回页面，缺失资源与写请求不返回伪 HTML', async t => {
   const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'qiankun-test-'))

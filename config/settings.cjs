@@ -1,8 +1,9 @@
 const path = require('node:path')
 require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true })
 function port(value, fallback) {
-  const parsed = value === undefined || value === '' ? fallback : Number(value)
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) throw new Error(`无效端口: ${value}`)
+  const input = String(value === undefined || value === '' ? fallback : value).trim()
+  const parsed = Number(input)
+  if (!/^\d+$/.test(input) || parsed < 1 || parsed > 65535) throw new Error(`无效端口: ${value}，请输入 1 到 65535 的十进制整数`)
   return parsed
 }
 const apps = [
